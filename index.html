@@ -108,9 +108,12 @@ h2{font-size:15px;font-weight:600;margin:0 0 4px}
 <span><i class="sw" style="background:var(--viz-series-8)"></i>MTSR（右轴）</span>
 <span><i class="sw" style="background:var(--viz-series-9)"></i>MTT 125.7 ℃</span>
 <span><i class="sw" style="background:var(--viz-series-7)"></i>T_D24 114.9 ℃</span>
+<span><i class="sw" style="background:var(--viz-series-6)"></i>文献版放热（虚线）</span>
+<span><i class="sw" style="background:var(--viz-series-8)"></i>文献版MTSR（虚线）</span>
+<span style="margin-left:auto"><input type="checkbox" id="showLit" checked onchange="refresh()"> 显示文献版</span>
 </div>
 <div class="chartbox"><canvas id="c3"></canvas></div>
-<div class="note">滴加剖面：0-tp 线性升至峰值 fp=f0+dq，tp 到 tp+t2 连续峰值投料时长 t2，tp+t2 到 Tf 线性降零，Tf 后无进料。保温时长 = Tf，总反应时间 = 2×Tf。dq 自动反算：dq=[2·Qt − f0·(Tf+tp+t2)]/(Tf+t2)，使四段积分总量精确等于 Qt；右侧 △q 为相对匀速基准的增量投料累积。放热速率 Q=r_CEC×|ΔrH|；k 随釜温按 Arrhenius 变化（Ea=70 kJ/mol，T_ref=100 ℃，k_ref=0.1595 h⁻¹）。恒温模式釜温恒为 T0（夹套移走全部反应热）；绝热模式按 dT/dt = Q/(m·Cp) 升温，放热加速反应形成正反馈。MTSR(t)=T(t)+n_CEC(t)·|ΔrH|/(m(t)·Cp)，即该时刻停止加料后绝热完全反应可达的最高温度。参考线取自反应风险评估报告：MTT 125.7 ℃、T_D24 114.9 ℃、DSC 分解起始 214.5 ℃、ΔrH −28.6 kJ/mol。本工具为工艺分析示意，不替代 Aspen 实跑与量热实测。</div>
+<div class="note">滴加剖面：0-tp 线性升至峰值 fp=f0+dq，tp 到 tp+t2 连续峰值投料时长 t2，tp+t2 到 Tf 线性降零，Tf 后无进料。保温时长 = Tf，总反应时间 = 2×Tf。dq 自动反算：dq=[2·Qt − f0·(Tf+tp+t2)]/(Tf+t2)，使四段积分总量精确等于 Qt；右侧 △q 为相对匀速基准的增量投料累积。放热速率 Q=r_CEC×|ΔrH|；k 随釜温按 Arrhenius 变化（Ea=70 kJ/mol，T_ref=100 ℃，k_ref=0.1595 h⁻¹）。恒温模式釜温恒为 T0（夹套移走全部反应热）；绝热模式按 dT/dt = Q/(m·Cp) 升温，放热加速反应形成正反馈。MTSR(t)=T(t)+n_CEC(t)·|ΔrH|/(m(t)·Cp)，即该时刻停止加料后绝热完全反应可达的最高温度。参考线取自反应风险评估报告：MTT 125.7 ℃、T_D24 114.9 ℃、DSC 分解起始 214.5 ℃、ΔrH −28.6 kJ/mol。虚线为文献版对照：《基于热安全性对FEC合成工艺的优化研究》（应用化工 2024, 53(5):1053-1057），按 ΔTad=114.70 K 反推 ΔrH=57.7 kJ/mol、MTSR=125.40 ℃、TD24=161.00 ℃；可用"显示文献版"开关切换。本工具为工艺分析示意，不替代 Aspen 实跑与量热实测。</div>
 <script>
 /*!
  * Chart.js v4.4.1
@@ -200,7 +203,9 @@ const c3=mk('c3',{type:'line',data:{labels:[],datasets:[
 {label:'釜温',data:[],borderWidth:2,pointRadius:0,yAxisID:'y1'},
 {label:'MTSR',data:[],borderWidth:2,pointRadius:0,yAxisID:'y1',borderDash:[6,3]},
 {label:'MTT',data:[],borderWidth:1,pointRadius:0,yAxisID:'y1',borderDash:[3,3]},
-{label:'T_D24',data:[],borderWidth:1,pointRadius:0,yAxisID:'y1',borderDash:[3,3]}]},
+{label:'T_D24',data:[],borderWidth:1,pointRadius:0,yAxisID:'y1',borderDash:[3,3]},
+{label:'文献版放热',data:[],borderWidth:2,pointRadius:0,yAxisID:'y',borderDash:[7,4],tension:.05},
+{label:'文献版MTSR',data:[],borderWidth:2,pointRadius:0,yAxisID:'y1',borderDash:[2,3]}]},
 options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{display:false}},scales:{x:{title:{display:true,text:'时间 (h)'},ticks:{maxTicksLimit:13}},y:{title:{display:true,text:'放热速率 (kW)'},beginAtZero:true},y1:{title:{display:true,text:'温度 (℃)'},position:'right',grid:{drawOnChartArea:false}}}}});
 function paint(){
 c1.data.datasets[0].borderColor=c1.data.datasets[0].backgroundColor=cv('--viz-series-1');
@@ -214,6 +219,8 @@ c3.data.datasets[1].borderColor=c3.data.datasets[1].backgroundColor=cv('--viz-se
 c3.data.datasets[2].borderColor=c3.data.datasets[2].backgroundColor=cv('--viz-series-8');
 c3.data.datasets[3].borderColor=cv('--viz-series-9');
 c3.data.datasets[4].borderColor=cv('--viz-series-7');
+c3.data.datasets[5].borderColor=c3.data.datasets[5].backgroundColor=cv('--viz-series-6');
+c3.data.datasets[6].borderColor=c3.data.datasets[6].backgroundColor=cv('--viz-series-8');
 [c1,c2,c3].forEach(c=>{Object.values(c.options.scales).forEach(sc=>{sc.ticks.color=cv('--muted-foreground');if(sc.grid)sc.grid.color=cv('--border');});c.update();});
 }
 function refresh(src){
@@ -266,6 +273,11 @@ $('m3').textContent=tp.toFixed(1)+' 起，持续 '+t2.toFixed(1)+' h';
   c3.data.datasets[2].data=d.mtsr;
   c3.data.datasets[3].data=d.ts.map(()=>MTT);
   c3.data.datasets[4].data=d.ts.map(()=>TD24);
+  // 文献版对照：dH=57.73 kJ/mol（ΔTad=114.70 K 反推），其余参数与当前版一致
+  const dLit=build(f0,tp,dq,t2,Tf,Qt,57.73,Cp,T0,mode);
+  const showLit=$('showLit').checked;
+  c3.data.datasets[5].data=dLit.Q;   c3.data.datasets[5].hidden=!showLit;
+  c3.data.datasets[6].data=dLit.mtsr; c3.data.datasets[6].hidden=!showLit;
   paint();
 }
 ['f0','Tf','Qt','tp','t2','dH','Cp','T0','mode'].forEach(id=>{
